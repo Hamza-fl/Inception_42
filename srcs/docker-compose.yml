@@ -1,62 +1,51 @@
-version: "3.8"
-
 services:
   mariadb:
-    build:
-      context: ./requirements/mariadb
-    image: mariadb_42
+    build: requirements/mariadb
+    container_name: mariadb
+    volumes:
+      - mariadb:/var/lib/mysql
+    networks:
+      - inception
     env_file:
       - .env
     restart: always
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    networks:
-      - inception_42
-    secrets:
-      - db_root_password
-      - db_password
 
   wordpress:
-    build:
-      context: ./requirements/wordpress
-    image: wordpress_42
+    build: requirements/wordpress
+    container_name: wordpress
+    volumes:
+      - wordpress:/var/www/html
+    networks:
+      - inception
     env_file:
       - .env
     depends_on:
       - mariadb
     restart: always
-    volumes:
-      - wordpress_data:/var/www/html
-    networks:
-      - inception_42
-    secrets:
-      - db_password
-      - wp_credentials
 
   nginx:
-    build:
-      context: ./requirements/nginx
-    image: nginx_42
+    build: requirements/nginx
+    container_name: nginx
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress:/var/www/html
+    networks:
+      - inception
     env_file:
       - .env
     depends_on:
       - wordpress
     restart: always
-    ports:
-      - "443:443"
-    volumes:
-      - wordpress_data:/var/www/html
-    networks:
-      - inception_42
 
 volumes:
-  mariadb_data:
+  mariadb:
     driver: local
     driver_opts:
       type: none
       o: bind
       device: /home/hfalati/data/mariadb
-  wordpress_data:
+  wordpress:
     driver: local
     driver_opts:
       type: none
@@ -64,14 +53,5 @@ volumes:
       device: /home/hfalati/data/wordpress
 
 networks:
-  inception_42:
-    name: inception_42
+  inception:
     driver: bridge
-
-secrets:
-  db_root_password:
-    file: ../secrets/db_root_password.txt
-  db_password:
-    file: ../secrets/db_password.txt
-  wp_credentials:
-    file: ../secrets/credentials.txt
