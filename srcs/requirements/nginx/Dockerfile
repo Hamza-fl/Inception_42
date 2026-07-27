@@ -1,17 +1,16 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
-RUN apt-get update && \
-    apt-get install -y nginx openssl && \
-    rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx \
+    openssl
 
-RUN mkdir -p /etc/nginx/ssl && \
-    openssl req -x509 -nodes -newkey rsa:2048 \
-      -keyout /etc/nginx/ssl/nginx.key \
-      -out /etc/nginx/ssl/nginx.crt \
-      -subj "/C=MA/L=1337/O=42/CN=hfalati.42.fr"
+RUN mkdir -p /etc/nginx/ssl
 
-COPY conf/nginx.conf /etc/nginx/nginx.conf
+COPY conf/nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 443
+COPY tools/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+
+ENTRYPOINT ["/usr/local/bin/start.sh"]
 
 CMD ["nginx", "-g", "daemon off;"]
