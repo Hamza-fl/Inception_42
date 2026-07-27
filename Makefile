@@ -12,10 +12,10 @@ down:
 re: fclean all
 
 clean: down
-	rm -rf $(DATA)
+	sudo rm -rf $(DATA)
 
 fclean:
 	$(COMPOSE) down --rmi local -v --remove-orphans
-	rm -rf $(DATA)
+	sudo rm -rf $(DATA)
 
 .PHONY: all down re clean fclean
