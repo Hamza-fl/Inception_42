@@ -2,7 +2,7 @@
 
 Inception
 
-Description
+# Description
 
 Inception is a system administration project that introduces Docker and Docker
 Compose by building a small, self-hosted web infrastructure from scratch. The
@@ -54,7 +54,7 @@ base image. No ready-made image is pulled besides the base OS (Alpine/Debian),
 as allowed by the subject. Credentials live in srcs/.env, which is ignored by
 git and only loaded through Docker Compose's env_file directive.
 
-Instructions
+# Instructions
 
 Prerequisites
 
@@ -85,7 +85,7 @@ Accessing WordPress
 - Credentials are NOT stored in this repository; they live in srcs/.env on
   the machine that builds the project. See USER_DOC.md for how to manage them.
 
-Project description
+# Project description
 
 This project uses Docker to virtualize a small web stack composed of nginx,
 WordPress + PHP-FPM, and MariaDB. Each service runs in its own container built
@@ -93,7 +93,7 @@ from a custom Dockerfile, all wired together by a single user-defined bridge
 network (inception) and persisted by two Docker named volumes (mariadb and
 wordpress) bound to /home/hfalati/data on the host.
 
-Main design choices
+# Main design choices
 
 - One container = one service = one Dockerfile, named after the service.
 - nginx is the only published port (443/tcp, TLSv1.3) and acts as the single
@@ -105,7 +105,7 @@ Main design choices
 - All configuration values come from srcs/.env via env_file; no password is
   hard-coded in any Dockerfile.
 
-Comparison: Virtual Machines vs Docker
+# Comparison: Virtual Machines vs Docker
 
 A virtual machine emulates a complete operating system: its own kernel, its
 own init system, its own userspace. It provides strong isolation but is heavy:
@@ -129,7 +129,7 @@ Inception uses Docker rather than a VM because:
 The trade-off is weaker isolation than a VM (a container escape can reach the
 host kernel), so Docker is not a drop-in security replacement for a VM.
 
-Comparison: Secrets vs Environment Variables
+# Comparison: Secrets vs Environment Variables
 
 Environment variables are convenient and are the standard way to pass
 non-sensitive runtime configuration (the domain name, the database name, the
@@ -151,7 +151,7 @@ with filesystem access to the host, an even stricter setup would move the
 passwords to Docker secrets - which Inception leaves as a documented
 improvement.
 
-Comparison: Docker Network vs Host Network
+# Comparison: Docker Network vs Host Network
 
 With network: host, a container shares the host's entire network stack. There
 is no isolation, no port mapping, and port conflicts are common. It is simple
@@ -165,7 +165,7 @@ to mariadb:3306 without hard-coding IPs. Only the nginx container publishes a
 port to the host (443:443); the database and PHP-FPM are unreachable from
 outside the bridge. This is the model Inception uses.
 
-Comparison: Docker Volumes vs Bind Mounts
+# Comparison: Docker Volumes vs Bind Mounts
 
 A bind mount (-v /host/path:/container/path) directly exposes a host directory
 to the container. It is simple and convenient for development but has
@@ -184,7 +184,7 @@ that the data still ends up at a predictable host path
 (/home/hfalati/data/...) - as required by the subject - while remaining
 declared and managed as Docker volumes.
 
-Resources
+# Resources
 
 - Docker documentation - https://docs.docker.com/
 - Docker Compose reference - https://docs.docker.com/compose/
