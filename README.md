@@ -192,7 +192,6 @@ Resources
 - PHP-FPM manual - https://www.php.net/manual/en/install.fpm.php
 - MariaDB knowledge base - https://mariadb.com/kb/en/documentation/
 - WordPress Codex - https://codex.wordpress.org/
-- WP-CLI handbook - https://make.wordpress.org/cli/handbook/
 - Docker best practices for writing Dockerfiles -
   https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
 
@@ -203,12 +202,6 @@ AI was used to:
 - Explain Docker concepts (volumes, networks, secrets, PID 1, entrypoints)
   during the learning phase, and to compare alternatives (VM vs container,
   secrets vs env vars, host vs bridge network, volumes vs bind mounts).
-- Draft and review the documentation files you are currently reading
-  (README.md, USER_DOC.md, DEV_DOC.md).
 - Suggest edge cases to test (TLS version mismatch, MariaDB bootstrap
   idempotency, WordPress re-installation guard) and to sanity-check the
   docker-compose.yml against the subject's requirements.
-
-All generated content was reviewed, tested against the running stack, and
-rewritten where necessary so that it matches what the project actually does.
-No AI-generated code was copied in without understanding it.
