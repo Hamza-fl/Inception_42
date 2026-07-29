@@ -5,7 +5,7 @@ project. It assumes no knowledge of Docker; it only explains what the stack
 does, how to start/stop it, how to access the site, where the credentials live,
 and how to verify everything is healthy.
 
-1. What this project provides
+# 1. What this project provides
 
 Inception runs a personal WordPress website inside Docker containers. From the
 user's point of view there is a single website:
@@ -22,7 +22,7 @@ reachable from the host.
 The website content and database are persistent: stopping or rebuilding the
 containers does not erase your posts, your users, or your settings.
 
-2. Requirements
+# 2. Requirements
 
 - A Linux machine (the project is designed for a VM at 42) with:
     - Docker Engine
@@ -32,7 +32,7 @@ containers does not erase your posts, your users, or your settings.
     127.0.0.1   hfalati.42.fr
 - A free TCP port 443 on the host.
 
-3. Starting and stopping the project
+# 3. Starting and stopping the project
 
 All commands are run from the root of the project (the folder that contains
 the Makefile).
@@ -72,7 +72,7 @@ Warning: make fclean and make clean delete the contents of ~/data/. Your
 WordPress site, including all posts and the database, will be lost. Back up
 ~/data/ first if you want to keep it.
 
-4. Accessing the website
+# 4. Accessing the website
 
 Public site
 
@@ -90,7 +90,7 @@ Administration panel
 
 Log in with the administrator account defined in srcs/.env (see section 5).
 
-5. Locating and managing credentials
+# 5. Locating and managing credentials
 
 Credentials are never committed to the repository. They live in a single file
 on the build machine:
@@ -99,25 +99,6 @@ on the build machine:
 
 This file is ignored by git (see .gitignore). It contains the following
 variables, which you can change before the first make:
-
-  DOMAIN_NAME=hfalati.42.fr
-
-  # MariaDB
-  MYSQL_DATABASE=wordpress_db
-  MYSQL_USER=wp_user
-  MYSQL_PASSWORD=<change me>
-  MYSQL_ROOT_PASSWORD=<change me>
-
-  # WordPress
-  WP_TITLE=Inception
-  WP_ADMIN_USER=owner
-  WP_ADMIN_PASSWORD=<change me>
-  WP_ADMIN_EMAIL=admin@gmail.com
-
-  WP_USER=bob
-  WP_USER_PASSWORD=<change me>
-  WP_USER_EMAIL=bob@gmail.com
-  WP_USER_ROLE=author
 
 Important rules:
 
@@ -130,7 +111,8 @@ Important rules:
 - Never commit the real .env. The git-ignored template is the only file that
   should ever be shared.
 
-6. Checking that services are running
+
+# 6. Checking that services are running
 
 Quick status
 
@@ -142,10 +124,6 @@ You should see three containers, all Up:
   mariadb     mariadb     Up
   wordpress   wordpress   Up          0.0.0.0:443->443/tcp
   nginx       nginx       Up
-
-One-liner summary
-
-  docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
 Logs
 
@@ -174,14 +152,3 @@ Where the data lives
 
 These directories are created automatically by make. Do not delete them unless
 you want to wipe the site (use make clean or make fclean for that).
-
-7. Troubleshooting
-
-  Symptom                                       Likely cause / fix
-  Browser can't connect on 443                  Check docker ps shows nginx with 0.0.0.0:443->443/tcp.
-  curl returns 502 Bad Gateway                  PHP-FPM not ready. Run docker logs wordpress.
-  WordPress says "Error establishing a          MariaDB still starting. Run docker logs mariadb.
-  database connection"
-  Port 443 already in use                        Another web server is running on the host. Stop it first.
-  make builds but the site is blank             First-time install still running. Wait ~30s and refresh.
-  hfalati.42.fr does not resolve                Add 127.0.0.1 hfalati.42.fr to /etc/hosts.
