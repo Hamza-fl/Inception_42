@@ -17,5 +17,3 @@ clean: down
 fclean:
 	$(COMPOSE) down --rmi local -v --remove-orphans
 	sudo rm -rf $(DATA)
-
-.PHONY: all down re clean fclean
