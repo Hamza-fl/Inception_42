@@ -4,7 +4,7 @@ This document is written for a developer who wants to understand how
 Inception is structured, set it up from scratch, build and run it, manage the
 containers and volumes, and know where the data lives.
 
-1. Project layout
+# 1. Project layout
 
   inception/
     Makefile                       orchestrates docker compose
@@ -34,7 +34,7 @@ containers and volumes, and know where the data lives.
 Every service has its own Dockerfile. No prebuilt image is pulled besides the
 Debian base (allowed by the subject).
 
-2. Environment from scratch
+# 2. Environment from scratch
 
 2.1 Prerequisites
 
@@ -51,22 +51,34 @@ srcs/.env and fill in real values before the first build:
 
   DOMAIN_NAME=hfalati.42.fr
 
-  # MariaDB
+  ## MariaDB
   MYSQL_DATABASE=wordpress_db
+
   MYSQL_USER=wp_user
+
   MYSQL_PASSWORD=change_me
+
   MYSQL_ROOT_PASSWORD=change_me_root
 
-  # WordPress
+
+  ## WordPress
   WP_TITLE=Inception
+
   WP_ADMIN_USER=owner            must NOT contain admin/Admin/administrator
+
   WP_ADMIN_PASSWORD=change_me_admin
+
   WP_ADMIN_EMAIL=admin@gmail.com
 
+
   WP_USER=bob
+
   WP_USER_PASSWORD=change_me_bob
+
   WP_USER_EMAIL=bob@gmail.com
+
   WP_USER_ROLE=author
+
 
 Docker Compose loads this file via env_file: - .env and forwards every variable
 to the container's environment, where the various start.sh scripts read them.
@@ -78,7 +90,7 @@ Dockerfiles never hard-code passwords. As an optional hardening step (subject
 "strongly recommends"), you can migrate credentials to Docker secrets mounted
 under /run/secrets/ and adjust the start.sh scripts accordingly.
 
-3. Build and launch
+# 3. Build and launch
 
 3.1 Make targets
 
@@ -114,7 +126,7 @@ Dockerfiles. Container start order is enforced by depends_on:
       volumes: [mariadb:/var/lib/mysql]
       networks: [inception]
       env_file: [.env]
-      restart: always
+      restart: unless-stopped
 
     wordpress:
       build: requirements/wordpress
@@ -123,7 +135,7 @@ Dockerfiles. Container start order is enforced by depends_on:
       networks: [inception]
       env_file: [.env]
       depends_on: [mariadb]
-      restart: always
+      restart: unless-stopped
 
     nginx:
       build: requirements/nginx
@@ -133,7 +145,7 @@ Dockerfiles. Container start order is enforced by depends_on:
       networks: [inception]
       env_file: [.env]
       depends_on: [wordpress]
-      restart: always
+      restart: unless-stopped
 
   volumes:
     mariadb:    { driver: local, driver_opts: { type: none, o: bind,
@@ -155,7 +167,7 @@ Key points relevant to a developer:
 - No network: host, no links:, no --link. Only the user-defined bridge
   inception is used, so services resolve each other by name (e.g. mariadb,
   wordpress).
-- restart: always makes containers self-heal on crash (subject requirement).
+- restart: unless-stopped makes containers self-heal on crash (subject requirement).
 
 5. Per-service internals
 
@@ -202,32 +214,37 @@ Key points relevant to a developer:
     5. Shuts the bootstrap instance down cleanly.
     6. exec "$@" runs mysqld --user=mysql in the foreground as PID 1.
 
-6. Useful commands
+# 6. Useful commands
 
-Containers
+  ### Status
+  docker ps
 
-  # Status
-  docker compose -f srcs/docker-compose.yml ps
+  ### Start / stop / rebuild
+  make
 
-  # Start / stop / rebuild
-  make                                   start
-  make down                              stop
-  make re                                rebuild
+  make down
 
-  # Inspect a running container
+  make re
+
+
+  ### Inspect a running container
   docker exec -it nginx sh
+
   docker exec -it wordpress sh
+
   docker exec -it mariadb mariadb -u root -p
 
-Images
 
-  docker images | grep -E 'mariadb|wordpress|nginx'
-  docker compose -f srcs/docker-compose.yml down --rmi local
+### Images
 
-Logs
+  docker images
+
+### Logs
 
   docker logs <container>
+
   docker logs -f <container>             follow
+
   docker compose -f srcs/docker-compose.yml logs -f
 
 Network
@@ -241,7 +258,7 @@ Volumes
   docker volume inspect srcs_mariadb
   docker volume inspect srcs_wordpress
 
-7. Data persistence
+# 7. Data persistence
 
   Container                Container path       Host path                            Docker volume
   mariadb                  /var/lib/mysql       /home/hfalati/data/mariadb/          mariadb
@@ -262,34 +279,7 @@ How data survives
   become empty on the next start (the MariaDB bootstrap and WordPress install
   will run again).
 
-Backing the data up
-
-  # MariaDB (logical dump)
-  docker exec mariadb mariadb-dump -u root -p wordpress_db > backup.sql
-
-  # WordPress files
-  tar -czf wp-files.tgz -C /home/hfalati/data/wordpress .
-
-8. Restart behaviour
-
-The subject says containers must restart in case of a crash. The compose file
-uses restart: always, so:
-
-- If a container's process exits with any code, Docker restarts it.
-- If the Docker daemon is restarted, the containers come back too.
-
-The four policies available in docker-compose are:
-
-- no           default, never auto-restart
-- on-failure   only restart if the container exits with a non-zero (error) code
-- unless-stopped   always restart, except if you manually stopped it
-- always       always restart, even after a manual stop, even after a host reboot
-
-Switching to unless-stopped keeps the auto-restart on crash but respects a
-manual make down / docker stop. The current always is valid per the subject
-but slightly more aggressive.
-
-9. Common developer tasks
+# 9. Common developer tasks
 
 Change the domain
 
@@ -304,9 +294,6 @@ Regenerate the self-signed certificate
 The certificate lives inside the nginx container's writable layer; it is
 recreated on every make by tools/start.sh. To force renewal before the
 365-day expiry, simply rebuild the nginx image:
-
-  docker compose -f srcs/docker-compose.yml build nginx
-  docker compose -f srcs/docker-compose.yml up -d nginx
 
 Add a new service (e.g. bonus)
 
